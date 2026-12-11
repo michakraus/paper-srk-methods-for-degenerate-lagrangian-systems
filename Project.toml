@@ -35,7 +35,8 @@ Weave = "0.10.11"
 julia = "1.12"
 
 # `GuidingCenter4d` and `GuidingCenter4dBoozer` are not in a GeometricProblems release yet. Until
-# they are, the package comes from the branch of their pull request; the release replaces this
-# entry with a `[compat]` bound.
+# they are, the package comes from a commit of their pull request, JuliaGNI/GeometricProblems.jl
+# #139, on the branch `feature/guiding-center-4d`; the release replaces this entry with a
+# `[compat]` bound.
 [sources]
-GeometricProblems = {url = "https://github.com/JuliaGNI/GeometricProblems.jl", rev = "feature/guiding-center-4d"}
+GeometricProblems = {url = "https://github.com/JuliaGNI/GeometricProblems.jl", rev = "6c346479c4697c283266dfa4f4cd991f4d2e2727"}

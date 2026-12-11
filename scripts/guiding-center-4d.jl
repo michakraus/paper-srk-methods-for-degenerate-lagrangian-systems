@@ -78,7 +78,7 @@ function pi_defect(P, method, h, pinv, init)
     prob = P.iodeproblem(timestep = h, timespan = (0.0, T_PI))
     result = SRK.invariant_error(pinv, prob, method, init)
     result === nothing && return NaN
-    ts, Is, last_good, nt = result
+    _, Is, last_good, nt = result
     last_good == nt ? relmax(Is) : NaN
 end
 

@@ -38,9 +38,9 @@ const NSURFACE = 351
 # tolerance: these methods conserve the invariant to some 3e-13, so quadrature noise becomes visible
 # long before it reaches any absolute threshold one might pick, and using one overestimates the
 # usable span by half again. The count above is the smallest that carries t = 20 cleanly. Measured
-# on the singular Lotka-Volterra gauge — the most demanding of the four problems, its own error
-# being the smallest — against a converged 1891 points, as the ratio of the two maximum relative
-# errors over the interval:
+# on the singular Lotka-Volterra gauge — the most demanding of the Lotka-Volterra and massless
+# charged particle problems, its own error being the smallest — against a converged 1891 points,
+# as the ratio of the two maximum relative errors over the interval:
 #
 #     points   231    253    276    300    325    351
 #     Gauss(6) 4.79   1.32   1.00   0.84   1.10   1.00
@@ -55,9 +55,11 @@ const NSURFACE = 351
 # 231 deviate by 393%. The coarse curve was not merely too large, it was a different shape.
 #
 # The first invariant has no such limit: a Fourier plan on a closed loop holds ~1e-13 over the full
-# t = 100. Extending the surface instead is what does not pay — the points needed grow faster than
-# the horizon and cost as their product, so covering t = 100 would take some 2350 points and roughly
-# ten times the runtime of the whole diagnostic.
+# t = 100 on the Lotka-Volterra and massless charged particle problems; a problem that needs more
+# loop points sets `nloop` in its `PI_SPEC`, as `src/guiding-center-4d.jl` does. Extending the
+# surface instead is what does not pay — the points needed grow faster than the horizon and cost
+# as their product, so covering t = 100 would take some 2350 points and roughly ten times the
+# runtime of the whole diagnostic.
 const T_POINCARE_2ND = 20.0
 
 # Shared Makie plotting style (kept identical to the DVI and SPARK companion packages).
@@ -369,8 +371,8 @@ function invariant_error(pinv, iode, method, init)
     last_good ≥ 1 || return nothing
 
     # `compute!` takes one trajectory per sample point, each a vector of phase space points. These
-    # Lagrangians are degenerate, so the loop and the surface live in the two-dimensional
-    # configuration space alone and only `q` enters; the momentum never does.
+    # Lagrangians are degenerate, so the loop and the surface live in configuration space alone
+    # and only `q` enters; the momentum never does.
     ts = [sols[begin].t[n] for n in 0:last_good]
     trajectories = [[sol.q[n] for n in 0:last_good] for sol in sols]
 
