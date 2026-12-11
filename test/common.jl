@@ -7,7 +7,7 @@ import SrkMethodsForDegenerateLagrangianSystems as SRK
 const problems = (
     GeometricProblems.LotkaVolterra2d,
     GeometricProblems.MasslessChargedParticleSingular,
-    GeometricProblems.MasslessChargedParticle,
+    GeometricProblems.MasslessChargedParticle
 )
 
 # The Poincaré invariants of `run_poincare`, with a handful of sample points over a handful of time
@@ -27,11 +27,11 @@ const NT_TEST = 3
         loop = problem.f_loop,
         surface = problem.f_surface,
         first = problem.poincare_invariant_1st,
-        second = problem.poincare_invariant_2nd,
+        second = problem.poincare_invariant_2nd
     )
 
-    iode =
-        problem.iodeproblem(; timestep = problem.Δt, timespan = (0.0, NT_TEST * problem.Δt))
+    iode = problem.iodeproblem(; timestep = problem.Δt, timespan = (
+        0.0, NT_TEST * problem.Δt))
 
     mktempdir() do dir
         SRK.run_poincare(
@@ -41,7 +41,7 @@ const NT_TEST = 3
             ((VPRKGauss(2), "gauss2"),),
             dir;
             nloop = NLOOP_TEST,
-            nsurface = NSURFACE_TEST,
+            nsurface = NSURFACE_TEST
         )
 
         @test isfile(joinpath(dir, "gauss2_poincare_1st.png"))

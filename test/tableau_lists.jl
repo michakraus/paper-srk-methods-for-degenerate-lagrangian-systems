@@ -9,7 +9,7 @@ const tableaus = (
     "Lobatto IIIB-IIIA VPRK" => tableaus_vprk_lobatto_IIIB_IIIA(),
     "Radau IIA VPRK" => tableaus_vprk_radau(),
     "Gauss-Legendre SRK" => tableaus_srk_glrk(),
-    "Gauss-Legendre FIRK" => tableaus_firk_glrk(),
+    "Gauss-Legendre FIRK" => tableaus_firk_glrk()
 )
 
 const nt = 1
@@ -18,7 +18,7 @@ const nt = 1
 const problems = (
     GeometricProblems.LotkaVolterra2d,
     GeometricProblems.MasslessChargedParticleSingular,
-    GeometricProblems.MasslessChargedParticle,
+    GeometricProblems.MasslessChargedParticle
 )
 
 # Integrate a single time step. A `DomainError` is a legitimate outcome for these
