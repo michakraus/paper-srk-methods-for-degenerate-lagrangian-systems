@@ -22,8 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   New files: `src/guiding-center-4d.jl`, `src/guiding-center-4d-boozer.jl`, their weave drivers
   and six pages each, the `gc4d` and `gc4dboozer` targets of the `Makefile`, the sections of
   `docs/make.jl` and `docs/src/index.md`, and the problems in `docs/weave.jl`, `docs/Makefile` and the
-  matrix of `Documenter.yml`. The GeometricProblems floor rises from 0.10 to 0.10.4, the first
-  release with the two problems.
+  matrix of `Documenter.yml`. GeometricProblems 0.10.4, the floor of its `[compat]` bound, is the
+  first release with the two problems.
 - **`run_poincare` takes a problem's own `nloop`, `nsurface` and `t_2nd` from its `PI_SPEC`**,
   and falls back to `NLOOP`, `NSURFACE` and `T_POINCARE_2ND`. The Cartesian problem sets
   `nloop = 400`: on the exact flow (Gauss(4), h = 0.05) the relative change of I₁ over
@@ -36,9 +36,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   h = 2.5 down to 0.025, the relative errors of H and Pζ and the residual ‖p − ϑ(q)‖∞ at
   h = 0.1, and the relative change of I₁ and I₂ over t ∈ [0, 10] at h = 0.1 and 0.05. It writes a
   CSV file into `--results-dir` (default `results/`) and prints a table. Measured with
-  GeometricIntegrators 0.20.0 and GeometricProblems 0.10.3 at commit b6bc19ff of that pull
-  request, which differs from 6c346479 in the plots and, at the level of round-off, in the Boozer
-  poloidal flux. 30 runs, every run complete:
+  GeometricIntegrators 0.20.0 and GeometricProblems 0.10.3 at commit b6bc19ff of its pull
+  request, JuliaGNI/GeometricProblems.jl#139. Release 0.10.4 differs from that commit in the plots
+  and in the right-hand sides of both problems, which it evaluates on tuples rather than arrays,
+  with the Boozer poloidal flux through `log1p`; the measurements are not repeated with 0.10.4.
+  30 runs, every run complete:
   - **On the Boozer problem, SRK(s) converges at order 2s** (s = 1, 2, 3; SRK(3) reaches 1e-12
     at h = 0.625 and round-off below it), **conserves I₁ and I₂ to 6e-15 to 6e-14**, conserves Pζ
     to 2e-13 and satisfies p = ϑ(q) exactly. FIRK(s) and VPRK Gauss(s) converge at 2, 2 and 4,
@@ -95,7 +97,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The `[compat]` bounds are GeometricIntegrators `"0.20"`, GeometricIntegratorsBase `"0.7.2"`,
-  GeometricProblems `"0.10"`, PoincareInvariants `"0.5.1"` and SimpleSolvers `"0.14.1"`. The
+  GeometricProblems `"0.10.4"`, PoincareInvariants `"0.5.1"` and SimpleSolvers `"0.14.1"`. The
   floors of PoincareInvariants and SimpleSolvers are the releases that take GeometricBase 0.15,
   which declares its stubs public and requires Julia 1.11; GeometricIntegratorsBase 0.7.2 is the
   release GeometricIntegrators 0.20 requires; the other two are the latest releases. The manifest
