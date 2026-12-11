@@ -30,6 +30,8 @@ docs/src/lotka-volterra-2d-singular/
 docs/src/lotka-volterra-2d-symmetric/
 docs/src/massless-charged-particle-singular/
 docs/src/massless-charged-particle-standard/
+docs/src/guiding-center-4d/
+docs/src/guiding-center-4d-boozer/
 
 # The default plot directory, `PLOT_DIR` in src/common.jl, at whatever depth a run creates it
 figures/

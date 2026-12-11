@@ -2,7 +2,9 @@
 PROBLEMS = lotka-volterra-2d-singular \
            lotka-volterra-2d-symmetric \
            massless-charged-particle-singular \
-           massless-charged-particle-standard
+           massless-charged-particle-standard \
+           guiding-center-4d \
+           guiding-center-4d-boozer
 
 PAGES = srk \
         firk \

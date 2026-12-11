@@ -8,6 +8,57 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Two guiding-centre problems in 4d: `GuidingCenter4dSRK` and `GuidingCenter4dBoozerSRK`.** They
+  run the six method pages of the other problems on `GeometricProblems.GuidingCenter4d`, an
+  axisymmetric tokamak field in Cartesian coordinates q = (x₁, x₂, x₃, u), and on
+  `GeometricProblems.GuidingCenter4dBoozer`, Boozer-like coordinates q = (θ, ζ, ψ, ρ∥). The
+  Cartesian one-form is not polarised and lies outside the class of the SRK methods; the Boozer
+  one-form depends on (ψ, ρ∥) only and has ϑ₃ = ϑ₄ = 0, so it lies inside it.
+  - Cartesian: B₀ = 20, R₀ = 1, qₛ = 2, μ = 0.05, q₀ = (1.1, 0.47, 0.15, 0.3), a trapped orbit.
+  - Boozer: B₀ = 1, ε = 0.1, qₛ = 1.5 + 0.5ψ, I = 0.1ψ, g = 1, μ = 0.01,
+    q₀ = (0.3, 0.2, 2.0, 0.5), a passing orbit.
+  - Both: Δt = 0.1, 10000 steps on the trajectory pages and 1000 for the Poincaré invariants.
+
+  New files: `src/guiding-center-4d.jl`, `src/guiding-center-4d-boozer.jl`, their weave drivers
+  and six pages each, the `gc4d` and `gc4dboozer` targets of the `Makefile`, the sections of
+  `docs/make.jl` and `docs/src/index.md`, and the problems in `docs/weave.jl`, `docs/Makefile` and the
+  matrix of `Documenter.yml`. GeometricProblems comes from commit 6c346479 of its pull request,
+  JuliaGNI/GeometricProblems.jl#139, through `[sources]`, until a release has the two problems.
+- **`run_poincare` takes a problem's own `nloop`, `nsurface` and `t_2nd` from its `PI_SPEC`**,
+  and falls back to `NLOOP`, `NSURFACE` and `T_POINCARE_2ND`. The Cartesian problem sets
+  `nloop = 400`: on the exact flow (Gauss(4), h = 0.05) the relative change of I₁ over
+  t ∈ [0, 100] is 9.5e-12, 5.3e-12, 2.5e-12 and 1.6e-12 for 100, 200, 400 and 800 loop points.
+  Its surface keeps 351 points over t ∈ [0, 20], where the exact flow changes I₂ by 1.4e-12. The
+  Boozer problem keeps the defaults: the exact flow changes I₁ by at most 8e-14 and I₂ by at most
+  3.5e-13 over t ∈ [0, 100].
+- **`scripts/guiding-center-4d.jl` measures SRK, FIRK and VPRK (Gauss, Lobatto IIIA-IIIB,
+  IIIB-IIIA, Radau IIA) on both problems**: the error at t = 10 against Gauss(8) at h = 1e-3 for
+  h = 2.5 down to 0.025, the relative errors of H and Pζ and the residual ‖p − ϑ(q)‖∞ at
+  h = 0.1, and the relative change of I₁ and I₂ over t ∈ [0, 10] at h = 0.1 and 0.05. It writes a
+  CSV file into `--results-dir` (default `results/`) and prints a table. Measured with
+  GeometricIntegrators 0.20.0 and GeometricProblems 0.10.3 at commit b6bc19ff of that pull
+  request, which differs from 6c346479 in the plots and, at the level of round-off, in the Boozer
+  poloidal flux. 30 runs, every run complete:
+  - **On the Boozer problem, SRK(s) converges at order 2s** (s = 1, 2, 3; SRK(3) reaches 1e-12
+    at h = 0.625 and round-off below it), **conserves I₁ and I₂ to 6e-15 to 6e-14**, conserves Pζ
+    to 2e-13 and satisfies p = ϑ(q) exactly. FIRK(s) and VPRK Gauss(s) converge at 2, 2 and 4,
+    with I₁ and I₂ defects of 8.5e-8, 2.3e-8 and 1.6e-12 at h = 0.1.
+  - **On the Cartesian problem, the SRK methods lose order and conservation.** SRK(1) does not
+    converge: its error falls from 4.3 at h = 2.5 to 2.2e-2 at h = 0.05 at an order between 1.1
+    and 2, and rises to 3.0e-2 at h = 0.025. The order of SRK(2) varies between 1.8 and 3.5 and
+    falls to 1.2 at the smallest steps; that of SRK(3) varies between 1.4 and 4 and falls to 2.
+    The I₁ defect at h = 0.1 is 8.3, 2.3e-2 and 2.6e-4 for s = 1, 2, 3. Pζ is conserved to
+    round-off for s = 2, 3, and to 1.4e-4 for s = 1.
+  - **FIRK(s) and VPRK Gauss(s) give the same values** to the digits shown on both problems,
+    except VPRK Gauss(1) at h = 2.5 on the Cartesian problem, and s = 3 on the Boozer problem,
+    where the values of 1e-12 and below agree to one or two digits: orders 2, 2, 4 for
+    s = 1, 2, 3, and I₁ defects that converge at the same orders.
+  - **VPRK Radau IIA(2, 3) converges at 3 and 5** on both problems, with I₁ and I₂ defects at
+    the same orders and a constraint residual below 1e-14; on the Boozer problem, Radau IIA(3)
+    reaches round-off below h = 0.2, and its I₁ and I₂ defects are 2.7e-15 and 2.7e-14. The
+    Lobatto IIIA-IIIB and IIIB-IIIA VPRK methods converge at 2 for s = 2, 3; VPRK Lobatto
+    IIIA-IIIB(2) has errors of 1.0e2 and 7.1e3 at h = 2.5 and 1.25 on the Cartesian problem.
+
 - `test/quality/aqua.jl` runs the Aqua checks. The stale-dependency check is `@test_broken`,
   issue #1: Documenter and Weave are in `[deps]`, and nothing under `src/` loads them.
 - `[compat]` entries `Logging = "1"` and `Markdown = "1"`, which Aqua's compat check requires.
