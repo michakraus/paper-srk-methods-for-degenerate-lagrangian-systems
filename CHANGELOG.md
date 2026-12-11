@@ -20,16 +20,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `.gitignore` ignores `figures/` at any depth, the default plot directory of `run_list` and
   `run_poincare`. A driver run from the repository root no longer leaves an untracked `figures/`
   directory.
+- `scripts/paper.jl` is the driver of the paper's numerical experiments:
+  `julia --project scripts/paper.jl [convergence] [long] [poincare] [--runs-dir runs]
+  [--results-dir results] [--quick]`. With no part named it runs all three. It runs the method of
+  the paper, `DVRK(Gauss(s))`, and for comparison `VPRKGauss(s)`, for s = 1, 2, 3 on
+  `LotkaVolterra2dSingular`, `LotkaVolterra2d`, `LotkaVolterra2dSymmetric`,
+  `MasslessChargedParticleSingular` and `MasslessChargedParticle`, and writes CSV files to
+  `runs/` and PDF figures to `results/`. `--quick` shortens the long-time and Poincaré intervals,
+  the sample counts and the list of step sizes to check the wiring; its numbers mean nothing. An
+  unknown argument stops the script before any experiment runs.
+  - `long`: 1e5 steps of h = 0.1; the maximum relative energy error and the maximum
+    |p - ϑ(q)|.
+  - `poincare`: I₁ over 1000 steps with 800 loop points, and I₂ over t ∈ [0, 20]. The script uses
+    800 loop points, not the package default `NLOOP = 200`: with 200 the Fourier quadrature limits
+    the I₁ error of the massless charged particle to 8e-6 for every method, with 800 the DVRK
+    methods in the singular gauge reach 1e-14.
+  - `convergence`, for DVRK only: the error at t = 10 against an 8-stage Gauss reference of the
+    ODE form at h = 1e-3, for h = 0.2 down to 0.0125 (halving). The order is the least-squares
+    slope of log error against log h, leaving out errors below 1e-12 and failed steps.
+- `.gitignore` ignores `/runs` and `/results` at the root, the default output directories of
+  `scripts/paper.jl`.
 
 ### Changed
 
-- The `[compat]` bounds are GeometricIntegrators `"0.19"`, GeometricIntegratorsBase `"0.7"`,
+- The `[compat]` bounds are GeometricIntegrators `"0.20"`, GeometricIntegratorsBase `"0.7.2"`,
   GeometricProblems `"0.10"`, PoincareInvariants `"0.5.1"` and SimpleSolvers `"0.14.1"`. The
   floors of PoincareInvariants and SimpleSolvers are the releases that take GeometricBase 0.15,
-  which declares its stubs public and requires Julia 1.11; the other three are the latest
-  releases. Compat-only; no code or behaviour changes. The breaking changes of these
+  which declares its stubs public and requires Julia 1.11; GeometricIntegratorsBase 0.7.2 is the
+  release GeometricIntegrators 0.20 requires; the other two are the latest releases. The manifest
+  resolves GeometricIntegrators 0.20.0 and RungeKutta 0.7.2. Compat-only; nothing in `src/` or
+  `test/` changes. The breaking changes of these
   releases do not reach this repository: it uses no symplectic Euler method, whose letters A and B
-  swap in GeometricIntegrators 0.19 and GeometricIntegratorsBase 0.7, and no `LinearWave`, whose
+  swap in GeometricIntegrators 0.19 and GeometricIntegratorsBase 0.7, no projected method, whose
+  parameter `R∞` GeometricIntegrators 0.20 computes from the tableau, and no `LinearWave`, whose
   state loses its boundary entries in GeometricProblems 0.10. GeometricIntegratorsBase 0.7 still
   merges `f_stall_window = 50` from `default_options` into the options of `integrate_partial`;
   the comment in `src/common.jl` cites the line of that merge, which moves to

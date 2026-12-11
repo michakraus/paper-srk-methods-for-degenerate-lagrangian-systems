@@ -19,13 +19,13 @@ Weave = "44d3d7a6-8a23-5bf8-98c5-b353f8df5ec9"
 CairoMakie = "0.15"
 Documenter = "1"
 # GeometricIntegrators, GeometricIntegratorsBase, GeometricProblems, PoincareInvariants and
-# SimpleSolvers move together. GeometricIntegrators 0.19 requires GeometricIntegratorsBase 0.7,
+# SimpleSolvers move together. GeometricIntegrators 0.20 requires GeometricIntegratorsBase 0.7.2,
 # and both require SimpleSolvers 0.14.1; PoincareInvariants 0.5.1 is the first release that
 # requires GeometricBase 0.15, through GeometricEquations 0.21.5 and GeometricSolutions 0.6.6.
 # GeometricIntegratorsBase adds `f_stall_window = 50` to `default_options` and merges it into
 # whatever `integrate_partial` passes; see the note above that function in `src/common.jl`.
-GeometricIntegrators = "0.19"
-GeometricIntegratorsBase = "0.7"
+GeometricIntegrators = "0.20"
+GeometricIntegratorsBase = "0.7.2"
 GeometricProblems = "0.10"
 Logging = "1"
 Markdown = "1"
