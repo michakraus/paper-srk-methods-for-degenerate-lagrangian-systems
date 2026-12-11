@@ -22,7 +22,9 @@ const PROBLEMS = (
     "lotka-volterra-2d-singular" => :LotkaVolterra2dSingularSRK,
     "lotka-volterra-2d-symmetric" => :LotkaVolterra2dSymmetricSRK,
     "massless-charged-particle-singular" => :MasslessChargedParticleSingularSRK,
-    "massless-charged-particle-standard" => :MasslessChargedParticleStandardSRK
+    "massless-charged-particle-standard" => :MasslessChargedParticleStandardSRK,
+    "guiding-center-4d" => :GuidingCenter4dSRK,
+    "guiding-center-4d-boozer" => :GuidingCenter4dBoozerSRK
 )
 
 # page name → `weave/<problem>-<page>.jmd`

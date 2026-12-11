@@ -46,6 +46,22 @@ makedocs(;
             "Lobatto IIIA-IIIB VPRK Methods" => "massless-charged-particle-standard/massless-charged-particle-standard-vprk-lobatto-ab.md",
             "Lobatto IIIB-IIIA VPRK Methods" => "massless-charged-particle-standard/massless-charged-particle-standard-vprk-lobatto-ba.md",
             "Radau VPRK Methods" => "massless-charged-particle-standard/massless-charged-particle-standard-vprk-radau.md"
+        ],
+        "Guiding-Centre Dynamics in 4d (Cartesian coordinates)" => [
+            "Symplectic Gauss-Legendre Runge-Kutta Methods" => "guiding-center-4d/guiding-center-4d-srk.md",
+            "Gauss-Legendre Runge-Kutta Methods" => "guiding-center-4d/guiding-center-4d-firk.md",
+            "Gauss-Legendre VPRK Methods" => "guiding-center-4d/guiding-center-4d-vprk-gauss.md",
+            "Lobatto IIIA-IIIB VPRK Methods" => "guiding-center-4d/guiding-center-4d-vprk-lobatto-ab.md",
+            "Lobatto IIIB-IIIA VPRK Methods" => "guiding-center-4d/guiding-center-4d-vprk-lobatto-ba.md",
+            "Radau VPRK Methods" => "guiding-center-4d/guiding-center-4d-vprk-radau.md"
+        ],
+        "Guiding-Centre Dynamics in 4d (Boozer coordinates)" => [
+            "Symplectic Gauss-Legendre Runge-Kutta Methods" => "guiding-center-4d-boozer/guiding-center-4d-boozer-srk.md",
+            "Gauss-Legendre Runge-Kutta Methods" => "guiding-center-4d-boozer/guiding-center-4d-boozer-firk.md",
+            "Gauss-Legendre VPRK Methods" => "guiding-center-4d-boozer/guiding-center-4d-boozer-vprk-gauss.md",
+            "Lobatto IIIA-IIIB VPRK Methods" => "guiding-center-4d-boozer/guiding-center-4d-boozer-vprk-lobatto-ab.md",
+            "Lobatto IIIB-IIIA VPRK Methods" => "guiding-center-4d-boozer/guiding-center-4d-boozer-vprk-lobatto-ba.md",
+            "Radau VPRK Methods" => "guiding-center-4d-boozer/guiding-center-4d-boozer-vprk-radau.md"
         ]
     ]
 )

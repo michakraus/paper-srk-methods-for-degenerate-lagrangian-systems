@@ -412,9 +412,11 @@ end
 # `spec` comes first for the same reason `recipes` does in `run_list`: the problem modules bind it
 # with a one-line wrapper. It is a named tuple `(loop, surface, first, second)` of the problem's
 # phase space parameterisations and invariant constructors, all four supplied by GeometricProblems.
+# A problem whose calibration differs from the defaults adds `nloop`, `nsurface` or `t_2nd` to it.
 function run_poincare(spec, iode, name, list, plot_dir = PLOT_DIR;
-        fig_suff = ".png", nloop = NLOOP, nsurface = NSURFACE,
-        t_2nd = T_POINCARE_2ND)
+        fig_suff = ".png", nloop = get(spec, :nloop, NLOOP),
+        nsurface = get(spec, :nsurface, NSURFACE),
+        t_2nd = get(spec, :t_2nd, T_POINCARE_2ND))
     isdir(plot_dir) || mkpath(plot_dir)
 
     # One invariant object for the whole list: it depends on the problem's one- or two-form and on

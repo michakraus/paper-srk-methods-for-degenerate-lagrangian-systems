@@ -12,3 +12,4 @@ SafeTestsets = "0.1.0"
 
 [sources]
 SrkMethodsForDegenerateLagrangianSystems = {path = ".."}
+GeometricProblems = {url = "https://github.com/JuliaGNI/GeometricProblems.jl", rev = "feature/guiding-center-4d"}
