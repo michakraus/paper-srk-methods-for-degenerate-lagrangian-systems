@@ -21,8 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
   New files: `src/guiding-center-4d.jl`, `src/guiding-center-4d-boozer.jl`, their weave drivers
   and six pages each, the `gc4d` and `gc4dboozer` targets of the `Makefile`, the sections of
-  `docs/make.jl` and `docs/src/index.md`, and the problems in `docs/weave.jl` and the matrix of
-  `Documenter.yml`. GeometricProblems comes from commit 6c346479 of its pull request,
+  `docs/make.jl` and `docs/src/index.md`, and the problems in `docs/weave.jl`, `docs/Makefile` and the
+  matrix of `Documenter.yml`. GeometricProblems comes from commit 6c346479 of its pull request,
   JuliaGNI/GeometricProblems.jl#139, through `[sources]`, until a release has the two problems.
 - **`run_poincare` takes a problem's own `nloop`, `nsurface` and `t_2nd` from its `PI_SPEC`**,
   and falls back to `NLOOP`, `NSURFACE` and `T_POINCARE_2ND`. The Cartesian problem sets
