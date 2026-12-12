@@ -96,6 +96,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **The documentation pages are rendered by `render_page` of `docs/render_page.jl` in place of
+  Weave**, which leaves `[deps]` and `[compat]`. GeometricIntegrators 0.21 requires
+  GeometricSolvers, which cannot share an environment with Weave, and every page is rendered in
+  the root environment. `render_page(source, out_dir, mod)` depends on Base alone: it copies the
+  Markdown of a page, replaces each `julia` chunk by what its code prints, evaluated in the
+  problem's module with `out_dir` as the working directory, and writes `<out_dir>/<page>.md`.
+  `docs/weave.jl` keeps its command line, and the six drivers in `weave/` keep their output
+  directories `build/<problem>/`. The pages are unchanged: each equals Weave's page up to
+  trailing spaces and runs of blank lines. Weave's features that no page uses — chunk options,
+  inline code, a chunk's displayed value — are refused with an `ArgumentError` that names the
+  page and the line, and an exception in a chunk now fails the page instead of being written
+  into it.
 - The `[compat]` bounds are GeometricIntegrators `"0.20"`, GeometricIntegratorsBase `"0.7.2"`,
   GeometricProblems `"0.10.4"`, PoincareInvariants `"0.5.1"` and SimpleSolvers `"0.14.1"`. The
   floors of PoincareInvariants and SimpleSolvers are the releases that take GeometricBase 0.15,
