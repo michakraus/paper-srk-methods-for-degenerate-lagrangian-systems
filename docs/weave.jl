@@ -65,9 +65,9 @@ include(joinpath(@__DIR__, "../src/$(problem).jl"))
 # resolved at top level, i.e. after the world of the `include` above
 const mod = getfield(Main, modname)
 
-# Silence the line search of the diverging methods and the repetitive tick warnings of the
-# plotting stack, which would otherwise bury the results in the build log; see
-# `quiet_solver_warnings!` in src/common.jl. (In the SPARK companion package the same call
+# Silence GeometricIntegratorsBase's step warnings of the diverging methods and the repetitive
+# tick warnings of the plotting stack, which would otherwise bury the results in the build log;
+# see `quiet_solver_warnings!` in src/common.jl. (In the SPARK companion package the same call
 # reads `mod.quiet_solver_warnings!()`, because its problem modules include `common.jl`
 # themselves instead of importing the package module.)
 SRK.quiet_solver_warnings!()

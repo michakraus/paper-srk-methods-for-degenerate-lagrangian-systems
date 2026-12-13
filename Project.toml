@@ -9,26 +9,27 @@ Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 GeometricIntegrators = "dcce2d33-59f6-5b8d-9047-0defad88ae06"
 GeometricIntegratorsBase = "71212ab4-08a2-48eb-a02b-4cbad0e9c44a"
 GeometricProblems = "18cb22b4-ad41-5c80-9c5f-710df63fbdc9"
+GeometricSolutions = "7843afe4-64f4-4df4-9231-049495c56661"
 Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
 Markdown = "d6f4376e-aef5-505a-96c1-9c027394607a"
 PoincareInvariants = "26663084-47d3-540f-bd97-40ca743aafa4"
-SimpleSolvers = "36b790f5-6434-4fbe-b711-1f64a1e2f6a2"
 
 [compat]
 CairoMakie = "0.15"
 Documenter = "1"
-# GeometricIntegrators, GeometricIntegratorsBase, GeometricProblems, PoincareInvariants and
-# SimpleSolvers move together. GeometricIntegrators 0.20 requires GeometricIntegratorsBase 0.7.2,
-# and both require SimpleSolvers 0.14.1; PoincareInvariants 0.5.1 is the first release that
-# requires GeometricBase 0.15, through GeometricEquations 0.21.5 and GeometricSolutions 0.6.6.
-# GeometricIntegratorsBase adds `f_stall_window = 50` to `default_options` and merges it into
-# whatever `integrate_partial` passes; see the note above that function in `src/common.jl`.
-GeometricIntegrators = "0.20"
-GeometricIntegratorsBase = "0.7.2"
+# GeometricIntegrators, GeometricIntegratorsBase, GeometricSolutions and PoincareInvariants move
+# together. GeometricIntegrators 0.21 requires GeometricIntegratorsBase 0.8, which requires
+# GeometricSolutions 0.7.4; PoincareInvariants 0.5.3 is the first release that admits
+# GeometricSolutions 0.7. GeometricIntegratorsBase 0.8 runs the steps with GeometricSolvers'
+# `Newton` and reports a failed step by the run's `retcode`; see the note above
+# `integrate_partial` in `src/common.jl`.
+GeometricIntegrators = "0.21"
+GeometricIntegratorsBase = "0.8"
 # GeometricProblems 0.10.4 is the first release with `GuidingCenter4d` and `GuidingCenter4dBoozer`.
 GeometricProblems = "0.10.4"
+# GeometricSolutions owns `ReturnCode`; 0.7.4 is the floor of GeometricIntegratorsBase 0.8.
+GeometricSolutions = "0.7.4"
 Logging = "1"
 Markdown = "1"
-PoincareInvariants = "0.5.1"
-SimpleSolvers = "0.14.1"
-julia = "1.12"
+PoincareInvariants = "0.5.3"
+julia = "1.13"

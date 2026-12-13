@@ -8,7 +8,7 @@ using CairoMakie
 using GeometricIntegrators
 import GeometricIntegratorsBase
 const GIB = GeometricIntegratorsBase
-using SimpleSolvers: NonlinearSolverException
+using GeometricSolutions: ReturnCode
 
 using GeometricProblems.Diagnostics: plot_energy_error, plot_energy_drift,
                                      plot_constraint_error
@@ -81,19 +81,14 @@ const PLOT_THEME = Theme(
 
 _linebreak(io) = show(io, "text/markdown", MD(Paragraph([LineBreak()])))
 
-# The degenerate Lagrangians make some of the methods diverge, and the Newton solver then
-# fails its line search in every iteration of every time step. Those warnings are turned off
-# at the source through `SOLVER_VERBOSITY`, which `SimpleSolvers` shares with its line
-# search. The plotting stack offers no such switch: `PlotUtils` emits one unthrottled
-# `No strict ticks found` per degenerate axis, so its warnings are dropped on the logging
-# side instead and only their count is reported, by `run_list`.
-const QUIET_LOG_MODULES = (:PlotUtils, :Makie)
+# The degenerate Lagrangians make some of the methods diverge. GeometricIntegratorsBase then
+# warns once for a step that ends the run and at the failures 1, 2, 4, 8, … of a run whose
+# solves fail; the page states each run's outcome in its own line. The plotting stack warns
+# too: `PlotUtils` emits one unthrottled `No strict ticks found` per degenerate axis. The
+# warnings of these modules are dropped on the logging side, and only their count is reported,
+# by `run_list`.
+const QUIET_LOG_MODULES = (:PlotUtils, :Makie, :GeometricIntegratorsBase)
 const QUIET_LOG_COUNT = Ref(0)
-
-# Solver verbosity used by `integrate_partial`; `quiet_solver_warnings!` drops it to 0 for
-# the weave builds. Interactive sessions keep the default, where the warnings are worth
-# having: `SimpleSolvers` rate-limits them to a handful per session.
-const SOLVER_VERBOSITY = Ref(1)
 
 struct QuietLogger{L <: AbstractLogger} <: AbstractLogger
     parent::L
@@ -113,59 +108,49 @@ function Logging.handle_message(logger::QuietLogger, args...; kwargs...)
     Logging.handle_message(logger.parent, args...; kwargs...)
 end
 
-# Turn off the solver warnings and install the filter for the plotting ones. Called by the
-# weave driver, not on load, so that interactive sessions keep the warnings unless they ask
-# for quiet.
+# Install the filter for the solver and plotting warnings. Called by `docs/weave.jl` and the
+# scripts in `scripts/`, not on load, so that interactive sessions keep the warnings unless they
+# ask for quiet.
 function quiet_solver_warnings!()
-    SOLVER_VERBOSITY[] = 0
     global_logger(QuietLogger(global_logger()))
 end
 
-# Integrate an IODE step-by-step so that a crash (solver failure, singular matrix,
-# NaNs, …) does not discard the whole run: we keep the solution up to the last
-# successful time step. Returns `(sol, last_good, err)` where `last_good` is the index
-# of the last completed step and `err` is `nothing` (success), `:nan` (NaNs in the
-# state), or the caught exception. The steps after `last_good` are padded with the last
-# good state so downstream invariant computations never see uninitialized data.
+# Integrate an IODE so that a crash (a failed solve, a singular matrix, a `NaN`, an exception
+# of a step) does not discard the whole run: the solution is kept up to the last good time step.
+# Returns `(sol, last_good, err)`. `err` is `nothing` when the run's `retcode` is `Success`, the
+# run's `retcode` when it is any other, and the caught exception when a step threw. `last_good`
+# is the number of steps copied into the solution whose state holds no `NaN` in any variable,
+# such as `q`, `p` or `ṗ`. The steps of `q` and `p` after `last_good` are padded with the state
+# at `last_good`, so that the plots and the invariants never see a `NaN` or uninitialised data.
 #
-# No iteration cap is imposed on the solver: a non-convergent solve is bounded by the
-# stagnation detector of `SimpleSolvers`, which gives up after two consecutive steps that
-# leave the iterate unmoved while the residual is still large, and — since
-# `GeometricIntegratorsBase` 0.6 — by its `f_stall_window = 50`, which gives up on a solve that
-# spends fifty iterations without halving its residual. That one arrives through the merge in
-# `GeometricIntegratorsBase/src/integrator.jl:46`, so it applies here without being asked for.
-# `warn_iterations = 0` drops the bare iteration-count warning, the one solver message that
-# `verbosity` does not gate.
-#
-# `f_stall_window` moves exactly one of this package's runs (measured at the pages' own Δt = 0.1,
-# over all 90 runs): `vprk_lobatto_IIIA_IIIB3` on `LotkaVolterra2d` stops after 43 steps with
-# NaNs where it used to reach 62 and report a solver error. The other five runs that end early
-# there — `vprk_lobatto_IIIA_IIIB{2,4,5}` at 27/68/116 steps, `vprk_lobatto_IIIB_IIIA3` at 572
-# and `srk_gauss1` at 66 — are unchanged, as is every run that completes.
-function integrate_partial(iode, method)
-    int = GIB.GeometricIntegrator(iode, method; f_abstol = 1E-14, f_reltol = 1E-14,
-        verbosity = SOLVER_VERBOSITY[], warn_iterations = 0)
-    sol = GIB.Solution(iode)
-    solstep = GIB.solutionstep(int, sol[0])
-    state = GIB.current(solstep)
+# The run is GeometricIntegratorsBase's: `init` builds it with `on_failure = :warn`, so that a
+# step whose solve ends with `NONFINITE` or `SINGULAR` ends the run before it is copied, a step
+# whose solve ends with `MAXITERS`, `STALLED` or `LINESEARCH_FAILED` is copied and the run goes
+# on, and a `NaN` in a copied state ends the run. Its `retcode` is that of the first failed step,
+# or of the step that ends the run. The solver is GeometricSolvers' `Newton`, with its own
+# `max_iterations = 100` and `max_stalls = 2`. `options` are merged after the tolerances below
+# and go to `init`, which refuses a removed solver option with an `ArgumentError`; `init` runs
+# outside the `try`, so that error propagates.
+function integrate_partial(iode, method; options...)
+    run = GIB.init(iode, method; f_abstol = 1E-14, f_reltol = 1E-14, on_failure = :warn,
+        options...)
+    sol = run.solution
     nt = GIB.ntime(sol)
 
-    last_good = 0
-    err = nothing
-
-    try
-        for n in 1:nt
-            GIB.reset!(solstep, GIB.timesteps(sol)[n])
-            GIB.integrate!(solstep, int)
-            if isnan(state)
-                err = :nan
-                break
-            end
-            copy!(sol, state, n)
-            last_good = n
-        end
+    err = try
+        GIB.solve!(run)
+        run.retcode == ReturnCode.Success ? nothing : run.retcode
     catch ex
-        err = ex
+        ex
+    end
+
+    last_good = if err isa ReturnCode.T
+        n = run.stats.naccept
+        n ≥ 1 && any(k -> k !== :t && any(isnan, sol[k][n]), keys(sol)) ? n - 1 : n
+    elseif err === nothing
+        run.stats.naccept
+    else
+        run.n - 1
     end
 
     for n in (last_good + 1):nt
@@ -185,10 +170,21 @@ end
 
 # Short, human-readable one-line description of a crash (no stack trace).
 function _failure_message(err)
-    err === :nan && return "NaNs detected in the solution"
-    err isa NonlinearSolverException && return "solver error – " * err.msg
+    err isa ReturnCode.T && return "solver error – $(err)"
     err isa DomainError && return "domain error"
     return string(nameof(typeof(err)))
+end
+
+# The page line of a run whose `err` is not `nothing`, without its bold markers: the crash form
+# when the run ended before its last step, and the form of a complete run whose nonlinear solve
+# failed in `nfailed` of its steps otherwise.
+function outcome_message(last_good, nt, err, nfailed)
+    if last_good < nt
+        "Simulation crashed after $(last_good) of $(nt) time steps: $(_failure_message(err))."
+    else
+        "Simulation completed all $(nt) time steps, but the nonlinear solver failed in " *
+        "$(nfailed) of them: $(err)."
+    end
 end
 
 # Reference a figure, but only if it was actually produced: a run that crashed early has no
@@ -293,14 +289,16 @@ function make_plots(sol, equ, recipes, dir, file, fig_suff, last_good)
         dir, file, "_constraint_error", fig_suff)
 end
 
-function run_integrator(iode, method, recipes, dir, file, fig_suff)
-    sol, last_good, err = integrate_partial(iode, method)
+# Integrate one run, write its page line where its `err` is not `nothing`, and plot it. `options`
+# go to `integrate_partial`; the pages pass none.
+function run_integrator(iode, method, recipes, dir, file, fig_suff; options...)
+    sol, last_good, err = integrate_partial(iode, method; options...)
 
     if err !== nothing
-        show(stdout, "text/markdown",
-            Markdown.parse("**Simulation crashed after $(last_good) of $(ntime(sol)) time steps: $(_failure_message(err)).**"))
+        msg = outcome_message(last_good, ntime(sol), err, sol.stats.nnonlinconvfail)
+        show(stdout, "text/markdown", Markdown.parse("**$(msg)**"))
         _linebreak(stdout)
-        @warn("Simulation crashed after $(last_good) of $(ntime(sol)) time steps: $(_failure_message(err))")
+        @warn(msg)
     end
 
     # Plot whatever was computed (the trajectory up to the last successful step).
@@ -340,7 +338,7 @@ function run_list(recipes, iode, name, list, plot_dir = PLOT_DIR, symp_dir = SYM
     end
 
     if QUIET_LOG_COUNT[] > 0
-        @info("Suppressed $(QUIET_LOG_COUNT[]) plotting warnings so far (see QUIET_LOG_MODULES)")
+        @info("Suppressed $(QUIET_LOG_COUNT[]) solver and plotting warnings so far (see QUIET_LOG_MODULES)")
     end
 
     nothing

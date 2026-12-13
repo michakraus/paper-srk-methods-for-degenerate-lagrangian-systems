@@ -31,7 +31,7 @@ const QUICK = "--quick" in ARGS
 mkpath(RUNS_DIR)
 mkpath(RESULTS_DIR)
 
-SRK.SOLVER_VERBOSITY[] = 0
+SRK.quiet_solver_warnings!()
 
 # The five problems: (label, GeometricProblems module, in the class of the paper).
 const PROBLEMS = (

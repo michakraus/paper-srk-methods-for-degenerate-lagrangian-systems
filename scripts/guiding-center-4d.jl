@@ -26,7 +26,7 @@ using Printf
 
 import SrkMethodsForDegenerateLagrangianSystems as SRK
 
-SRK.SOLVER_VERBOSITY[] = 0
+SRK.quiet_solver_warnings!()
 
 # The large steps give the methods of high order a range above round-off: SRK(3) on the Boozer
 # problem reaches 3e-13 already at h = 0.4, and 1e-12 at h = 0.625.
