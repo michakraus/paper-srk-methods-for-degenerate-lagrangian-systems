@@ -96,6 +96,160 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **The package runs on GeometricIntegrators 0.21 and GeometricIntegratorsBase 0.8.** The bounds
+  in `Project.toml` rise to GeometricIntegrators `"0.21"`, GeometricIntegratorsBase `"0.8"`,
+  PoincareInvariants `"0.5.3"` and Julia `"1.13"` (from `"0.20"`, `"0.7.2"`, `"0.5.1"` and
+  `"1.12"`); GeometricProblems stays at `"0.10.4"`, and SimpleSolvers leaves `[deps]` and
+  `[compat]`. GeometricIntegratorsBase 0.8 requires GeometricSolutions 0.7.4, and
+  PoincareInvariants 0.5.3 is the first release that admits it. GeometricSolutions enters
+  `[deps]` with the bound `"0.7.4"`, because `src/common.jl` imports its `ReturnCode`. The Julia
+  floor is that of GeometricIntegrators 0.21 and GeometricIntegratorsBase 0.8, which require
+  Julia 1.13; a caller on Julia 1.12 can no longer install this version. The nonlinear solver is
+  GeometricSolvers' `Newton` in place of SimpleSolvers', and a solve that does not converge stops
+  at its `max_iterations = 100` or after `max_stalls = 2` in place of SimpleSolvers' stagnation
+  test and the `f_stall_window = 50` of GeometricIntegratorsBase 0.7. A failed step is no longer a
+  `NonlinearSolverException`: the run reports it in its `retcode`.
+  `integrate_partial(iode, method; options...)` in `src/common.jl` now runs
+  GeometricIntegratorsBase's own run (`init` with `on_failure = :warn`, then `solve!`), and its
+  `err` is `nothing` when the run's `retcode` is `Success`, the `retcode` when it is any other,
+  and the caught exception when a step throws; `last_good` leaves out a copied state that holds a
+  `NaN` in any of its variables. The keyword `verbosity`, which GeometricIntegratorsBase 0.8
+  refuses, and with it `SOLVER_VERBOSITY`, go; `quiet_solver_warnings!()` installs only the log
+  filter, whose `QUIET_LOG_MODULES` gain `:GeometricIntegratorsBase`. `scripts/paper.jl` and
+  `scripts/guiding-center-4d.jl` call it in place of setting `SOLVER_VERBOSITY`, so they now also
+  drop the warnings of PlotUtils and Makie below `Error`. A page line reads "Simulation crashed
+  after N of M time steps: solver error – <retcode>." for a run that ends early with a failed
+  solve, in place of SimpleSolvers' message or "NaNs detected in the solution", and a run that
+  completes all M steps with failed solves gets the new line "Simulation completed all M time
+  steps, but the nonlinear solver failed in K of them: <retcode>."; on SimpleSolvers such a run
+  wrote no line. `scripts/paper.jl` and `scripts/guiding-center-4d.jl` read `err === nothing`, so
+  they now record such a run as failed (`NaN`), where SimpleSolvers counted it as a success.
+  `test/integration/run_outcome.jl` tests the outcome of a run, the page line and the log filter,
+  in the `core` group, and `test/Project.toml` gains `Logging`. `test/tableau_lists.jl` no longer
+  passes `verbosity` and moves to a new `slow` group, which the suite runs by default with `core`.
+  The numbers of `scripts/guiding-center-4d.jl` and `scripts/paper.jl` in the entries under
+  *Added* were measured with SimpleSolvers as the nonlinear solver, on GeometricIntegrators 0.20
+  and SimpleSolvers 0.14, and are not re-measured on this stack.
+
+  The pages were re-run on this stack (Documentation run 49126359608), and 100 outcome lines
+  differ from those of the published pages (`gh-pages` `a79fcf23`, built from `57c4ffe`). The
+  cause of each is the change of stack above: GeometricSolvers' `Newton` with
+  `max_iterations = 100` and `max_stalls = 2` in place of SimpleSolvers' solver, its stagnation
+  test and `f_stall_window = 50`, and a failed step reported by the run's `retcode`. 28 crash
+  lines of a run name the retcode `Unstable` as their cause: 27 replace a crash line of the
+  published pages, 20 of them after another number of steps, and one, `VPRKLobattoIIIAIIIB(2)` on
+  `guiding-center-4d-vprk-lobatto-ab`, is new. 3 runs that crashed on the published pages now
+  complete all their steps, and 48 runs that had no line (—) get the new line on failed solves:
+  51 such lines, 45 with `MaxIters` and 6 with `Stalled`. 21 lines of an ensemble show its
+  invariant over another number of steps; one of them, `DVRK(Gauss(1)) (I₁)` on
+  `guiding-center-4d-srk`, is new. K3 records that the counts of failed solves are not shown to
+  repeat from one page run to the next. Every figure of every page is regenerated, and the
+  figures of a run whose line changed cover its new number of steps. The table lists each changed
+  line; it compares the two stacks and ranks no method.
+
+  | page | run | before | after |
+  |:--|:--|:--|:--|
+  | guiding-center-4d-boozer/guiding-center-4d-boozer-srk | DVRK(Gauss(1)) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 2639 of them: Stalled. |
+  | guiding-center-4d-boozer/guiding-center-4d-boozer-srk | DVRK(Gauss(2)) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 3363 of them: Stalled. |
+  | guiding-center-4d-boozer/guiding-center-4d-boozer-srk | DVRK(Gauss(3)) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 3309 of them: Stalled. |
+  | guiding-center-4d-boozer/guiding-center-4d-boozer-srk | DVRK(Gauss(4)) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 3302 of them: Stalled. |
+  | guiding-center-4d-boozer/guiding-center-4d-boozer-srk | DVRK(Gauss(5)) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 3272 of them: Stalled. |
+  | guiding-center-4d-boozer/guiding-center-4d-boozer-srk | DVRK(Gauss(6)) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 3297 of them: Stalled. |
+  | guiding-center-4d/guiding-center-4d-srk | DVRK(Gauss(1)) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 9643 of them: MaxIters. |
+  | guiding-center-4d/guiding-center-4d-srk | DVRK(Gauss(2)) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 1 of them: MaxIters. |
+  | guiding-center-4d/guiding-center-4d-srk | DVRK(Gauss(3)) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 1 of them: MaxIters. |
+  | guiding-center-4d/guiding-center-4d-srk | DVRK(Gauss(1)) (I₁) | — | I₁ shown over the first 350 of 1000 time steps: at least one member of the ensemble crashed. |
+  | guiding-center-4d/guiding-center-4d-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(2) | — | Simulation crashed after 899 of 10000 time steps: solver error – Unstable. |
+  | guiding-center-4d/guiding-center-4d-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(3) | Simulation crashed after 3103 of 10000 time steps: solver error – non-finite direction vector. | Simulation completed all 10000 time steps, but the nonlinear solver failed in 23 of them: MaxIters. |
+  | guiding-center-4d/guiding-center-4d-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(4) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 21 of them: MaxIters. |
+  | guiding-center-4d/guiding-center-4d-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(5) | Simulation crashed after 8013 of 10000 time steps: solver error – non-finite direction vector. | Simulation completed all 10000 time steps, but the nonlinear solver failed in 24 of them: MaxIters. |
+  | guiding-center-4d/guiding-center-4d-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(2) (I₁) | I₁ shown over the first 610 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 559 of 1000 time steps: at least one member of the ensemble crashed. |
+  | guiding-center-4d/guiding-center-4d-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(3) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 4 of them: MaxIters. |
+  | guiding-center-4d/guiding-center-4d-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(4) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 38 of them: MaxIters. |
+  | guiding-center-4d/guiding-center-4d-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(5) | — | Simulation completed all 10000 time steps, but the nonlinear solver failed in 66 of them: MaxIters. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-firk | Gauss(2) | Simulation crashed after 29538 of 100000 time steps: NaNs detected in the solution. | Simulation crashed after 29490 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-gauss | VPRKGauss(2) | Simulation crashed after 28526 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 28187 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(2) | Simulation crashed after 27 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 24 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(3) | Simulation crashed after 43 of 100000 time steps: NaNs detected in the solution. | Simulation crashed after 35 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(4) | Simulation crashed after 68 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 66 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(5) | Simulation crashed after 116 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 111 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(2) (I₁) | I₁ shown over the first 18 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 16 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(3) (I₁) | I₁ shown over the first 51 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 44 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(3) (I₂) | I₂ shown over the first 55 of 200 time steps: at least one member of the ensemble crashed. | I₂ shown over the first 49 of 200 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(4) (I₁) | I₁ shown over the first 70 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 69 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(5) (I₁) | I₁ shown over the first 133 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 122 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(5) (I₂) | I₂ shown over the first 164 of 200 time steps: at least one member of the ensemble crashed. | I₂ shown over the first 161 of 200 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-singular/lotka-volterra-2d-singular-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(3) | Simulation crashed after 572 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 529 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(1) | Simulation crashed after 108 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 105 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(2) | Simulation crashed after 131 of 100000 time steps: NaNs detected in the solution. | Simulation crashed after 131 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(3) | Simulation crashed after 250 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 247 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(4) | Simulation crashed after 368 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 295 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(5) | Simulation crashed after 425 of 100000 time steps: NaNs detected in the solution. | Simulation crashed after 421 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(6) | Simulation crashed after 534 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 514 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(1) (I₁) | I₁ shown over the first 115 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 111 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(1) (I₂) | I₂ shown over the first 179 of 200 time steps: at least one member of the ensemble crashed. | I₂ shown over the first 176 of 200 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(2) (I₂) | I₂ shown over the first 192 of 200 time steps: at least one member of the ensemble crashed. | I₂ shown over the first 182 of 200 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(3) (I₁) | I₁ shown over the first 291 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 288 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(5) (I₁) | I₁ shown over the first 407 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 404 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-firk | Gauss(6) (I₁) | I₁ shown over the first 408 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 407 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-gauss | VPRKGauss(1) | Simulation crashed after 84 of 100000 time steps: NaNs detected in the solution. | Simulation crashed after 84 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-gauss | VPRKGauss(2) | Simulation crashed after 130 of 100000 time steps: NaNs detected in the solution. | Simulation crashed after 130 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-gauss | VPRKGauss(3) | Simulation crashed after 222 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 209 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-gauss | VPRKGauss(4) | Simulation crashed after 290 of 100000 time steps: NaNs detected in the solution. | Simulation crashed after 290 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-gauss | VPRKGauss(5) | Simulation crashed after 380 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 378 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-gauss | VPRKGauss(6) | Simulation crashed after 498 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 498 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-gauss | VPRKGauss(1) (I₂) | I₂ shown over the first 135 of 200 time steps: at least one member of the ensemble crashed. | I₂ shown over the first 116 of 200 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-gauss | VPRKGauss(2) (I₁) | I₁ shown over the first 116 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 107 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-gauss | VPRKGauss(2) (I₂) | I₂ shown over the first 190 of 200 time steps: at least one member of the ensemble crashed. | I₂ shown over the first 165 of 200 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(2) | Simulation crashed after 15 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 15 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(3) | Simulation crashed after 92 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 90 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(4) | Simulation crashed after 574 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 572 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(5) | Simulation crashed after 448 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 436 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(3) (I₁) | I₁ shown over the first 89 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 88 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(4) (I₁) | I₁ shown over the first 187 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 186 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(5) (I₁) | I₁ shown over the first 278 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 277 of 1000 time steps: at least one member of the ensemble crashed. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(2) | Simulation crashed after 90 of 100000 time steps: NaNs detected in the solution. | Simulation crashed after 89 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(3) | Simulation crashed after 98 of 100000 time steps: NaNs detected in the solution. | Simulation crashed after 98 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(4) | Simulation crashed after 240 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 238 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(5) | Simulation crashed after 270 of 100000 time steps: solver error – non-finite direction vector. | Simulation crashed after 247 of 100000 time steps: solver error – Unstable. |
+  | lotka-volterra-2d-symmetric/lotka-volterra-2d-symmetric-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(3) (I₁) | I₁ shown over the first 101 of 1000 time steps: at least one member of the ensemble crashed. | I₁ shown over the first 100 of 1000 time steps: at least one member of the ensemble crashed. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-firk | Gauss(4) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 4 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-firk | Gauss(5) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 8 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-firk | Gauss(6) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 15 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-srk | DVRK(Gauss(3)) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 3 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-srk | DVRK(Gauss(4)) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 4 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-srk | DVRK(Gauss(5)) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 6 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-srk | DVRK(Gauss(6)) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 19 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-gauss | VPRKGauss(4) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 2 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-gauss | VPRKGauss(5) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 12 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-gauss | VPRKGauss(6) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 9 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(3) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 9 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(4) | Simulation crashed after 15126 of 100000 time steps: solver error – non-finite direction vector. | Simulation completed all 100000 time steps, but the nonlinear solver failed in 94 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(5) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 8077 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(4) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 1783 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(5) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 6280 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-radau | VPRKRadauIIA(4) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 1 of them: MaxIters. |
+  | massless-charged-particle-singular/massless-charged-particle-singular-vprk-radau | VPRKRadauIIA(5) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 4 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-firk | Gauss(1) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 2 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-firk | Gauss(2) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 2 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-firk | Gauss(3) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 6 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-firk | Gauss(4) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 3 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-firk | Gauss(5) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 3 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-firk | Gauss(6) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 6 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-srk | DVRK(Gauss(1)) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 16699 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-gauss | VPRKGauss(1) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 9 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-gauss | VPRKGauss(2) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 1 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-gauss | VPRKGauss(3) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 2 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-gauss | VPRKGauss(4) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 1 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-gauss | VPRKGauss(5) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 3 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-gauss | VPRKGauss(6) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 3 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(4) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 1525 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-lobatto-ab | VPRKLobattoIIIAIIIB(5) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 4050 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(2) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 3 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(3) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 21 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(4) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 187 of them: MaxIters. |
+  | massless-charged-particle-standard/massless-charged-particle-standard-vprk-lobatto-ba | VPRKLobattoIIIBIIIA(5) | — | Simulation completed all 100000 time steps, but the nonlinear solver failed in 206 of them: MaxIters. |
+
 - **The documentation pages are rendered by `render_page` of `docs/render_page.jl` in place of
   Weave**, which leaves `[deps]` and `[compat]`. GeometricIntegrators 0.21 requires
   GeometricSolvers, which cannot share an environment with Weave, and every page is rendered in
@@ -111,7 +265,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   in a chunk now fails the page instead of being written into it. The test of `render_page`
   compares its fixture with Weave's output on Julia 1.13; on another Julia it also drops each
   line that holds only `\`, the form in which Julia 1.15's Markdown prints a hard line break.
-- The `[compat]` bounds are GeometricIntegrators `"0.20"`, GeometricIntegratorsBase `"0.7.2"`,
+- The `[compat]` bounds rise to GeometricIntegrators `"0.20"`, GeometricIntegratorsBase `"0.7.2"`,
   GeometricProblems `"0.10.4"`, PoincareInvariants `"0.5.1"` and SimpleSolvers `"0.14.1"`. The
   floors of PoincareInvariants and SimpleSolvers are the releases that take GeometricBase 0.15,
   which declares its stubs public and requires Julia 1.11; GeometricIntegratorsBase 0.7.2 is the
@@ -121,11 +275,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   releases do not reach this repository: it uses no symplectic Euler method, whose letters A and B
   swap in GeometricIntegrators 0.19 and GeometricIntegratorsBase 0.7, no projected method, whose
   parameter `R∞` GeometricIntegrators 0.20 computes from the tableau, and no `LinearWave`, whose
-  state loses its boundary entries in GeometricProblems 0.10. GeometricIntegratorsBase 0.7 still
-  merges `f_stall_window = 50` from `default_options` into the options of `integrate_partial`;
-  the comment in `src/common.jl` cites the line of that merge, which moves to
-  `src/integrator.jl:46`.
-- **Julia 1.12 is the floor** (`[compat] julia = "1.12"`, from 1.11). A caller on Julia 1.11 can
+  state loses its boundary entries in GeometricProblems 0.10. The move to GeometricIntegrators
+  0.21, above, raises these bounds again and removes SimpleSolvers.
+- **Julia 1.12 becomes the floor** (`[compat] julia = "1.12"`, from 1.11), and the move to
+  GeometricIntegrators 0.21, above, raises it to 1.13. A caller on Julia 1.11 can
   no longer install this version. The repository records no reason for 1.12. The Aqua
   persistent-tasks check in `test/quality/aqua.jl` lost its `tmax = 300` override, which existed
   because the wait for the precompile process to exit after the package has loaded exceeded
@@ -135,9 +288,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The test dependencies are in `test/Project.toml`, not in `[extras]` and `[targets]` of
   `Project.toml`. GeometricIntegrators and GeometricProblems, which are dependencies of the root,
   have no `[compat]` entry in `test/Project.toml`, so the root's bounds apply.
-- `test/runtests.jl` holds only a `core` group of `@safetestset` files. Its two inline testsets
-  moved, with the same assertions, into `test/tableau_lists.jl` (one time step with every
-  tableau list) and `test/common.jl` (the Poincaré invariants of `run_poincare`).
+- `test/runtests.jl` holds only `@safetestset` files, in the groups `core` and `slow`. Its two
+  inline testsets moved, with the same assertions, into `test/tableau_lists.jl` (one time step
+  with every tableau list) and `test/common.jl` (the Poincaré invariants of `run_poincare`).
 - `test/test_scripts.jl`, which held no test and which the suite never ran, moved unchanged to
   `scripts/test_scripts.jl`.
 - CI runs the shared workflow of the other experiment and package repositories. The test matrix is
