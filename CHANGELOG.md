@@ -62,7 +62,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     IIIA-IIIB(2) has errors of 1.0e2 and 7.1e3 at h = 2.5 and 1.25 on the Cartesian problem.
 
 - `test/quality/aqua.jl` runs the Aqua checks. The stale-dependency check is `@test_broken`,
-  issue #1: Documenter and Weave are in `[deps]`, and nothing under `src/` loads them.
+  issue #1: Documenter is in `[deps]`, and nothing under `src/` loads it.
 - `[compat]` entries `Logging = "1"` and `Markdown = "1"`, which Aqua's compat check requires.
 - Dependabot opens the `[compat]` bumps, weekly, for the root `Project.toml` only, and ignores the
   standard libraries. The bounds in `test/Project.toml` are not bumped.
@@ -96,6 +96,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **The documentation pages are rendered by `render_page` of `docs/render_page.jl` in place of
+  Weave**, which leaves `[deps]` and `[compat]`. GeometricIntegrators 0.21 requires
+  GeometricSolvers, which cannot share an environment with Weave, and every page is rendered in
+  the root environment. `render_page(source, out_dir, mod)` depends on Base alone: it copies the
+  Markdown of a page, replaces each `julia` chunk by what its code prints, evaluated in the
+  problem's module with `out_dir` as the working directory, and writes `<out_dir>/<page>.md`.
+  `docs/weave.jl` keeps its command line, and the six drivers in `weave/` keep their output
+  directories `build/<problem>/`. The pages are unchanged: each equals Weave's page up to
+  trailing spaces and runs of blank lines. Weave's features that no page uses — chunk options,
+  inline code, a chunk's displayed value, a chunk opened by `~~~julia`, `~~~{julia}` or
+  ```` ```{julia} ````, an inline code line that starts with `! `, and a YAML header on the first
+  line — are refused with an `ArgumentError` that names the page and the line, and an exception
+  in a chunk now fails the page instead of being written into it. The test of `render_page`
+  compares its fixture with Weave's output on Julia 1.13; on another Julia it also drops each
+  line that holds only `\`, the form in which Julia 1.15's Markdown prints a hard line break.
 - The `[compat]` bounds are GeometricIntegrators `"0.20"`, GeometricIntegratorsBase `"0.7.2"`,
   GeometricProblems `"0.10.4"`, PoincareInvariants `"0.5.1"` and SimpleSolvers `"0.14.1"`. The
   floors of PoincareInvariants and SimpleSolvers are the releases that take GeometricBase 0.15,
@@ -117,9 +132,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Aqua's default of 30 s on 1.11.9. On 1.12.7 that wait finishes in under a second, and `tmax`
   bounds nothing else: the load phase itself is unbounded, so the default suffices on every
   supported Julia. Nothing else in the code or the tests changes.
-- The Weave floor rises to `"0.10.11"`: up to 0.10.10 it caps Highlights at 0.4, and so
-  DocStringExtensions at 0.8, while GeometricProblems 0.9.1 needs DocStringExtensions 0.9 through
-  EulerLagrange 0.5.2 and Symbolics 7. Compat-only; no behaviour changes.
 - The test dependencies are in `test/Project.toml`, not in `[extras]` and `[targets]` of
   `Project.toml`. GeometricIntegrators and GeometricProblems, which are dependencies of the root,
   have no `[compat]` entry in `test/Project.toml`, so the root's bounds apply.

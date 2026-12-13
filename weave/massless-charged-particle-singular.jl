@@ -1,36 +1,7 @@
-
-using Weave
-
-Weave.set_chunk_defaults!(:echo => false, :results => "raw")
-
+include("../docs/render_page.jl")
 include("../src/massless-charged-particle-singular.jl")
 
-weave("weave/massless-charged-particle-singular-vprk-gauss.jmd",
-    out_path = "build/massless-charged-particle-singular",
-    doctype = "github",
-    mod = MasslessChargedParticleSingularSRK)
-
-weave("weave/massless-charged-particle-singular-vprk-lobatto-ab.jmd",
-    out_path = "build/massless-charged-particle-singular",
-    doctype = "github",
-    mod = MasslessChargedParticleSingularSRK)
-
-weave("weave/massless-charged-particle-singular-vprk-lobatto-ba.jmd",
-    out_path = "build/massless-charged-particle-singular",
-    doctype = "github",
-    mod = MasslessChargedParticleSingularSRK)
-
-weave("weave/massless-charged-particle-singular-vprk-radau.jmd",
-    out_path = "build/massless-charged-particle-singular",
-    doctype = "github",
-    mod = MasslessChargedParticleSingularSRK)
-
-weave("weave/massless-charged-particle-singular-firk.jmd",
-    out_path = "build/massless-charged-particle-singular",
-    doctype = "github",
-    mod = MasslessChargedParticleSingularSRK)
-
-weave("weave/massless-charged-particle-singular-srk.jmd",
-    out_path = "build/massless-charged-particle-singular",
-    doctype = "github",
-    mod = MasslessChargedParticleSingularSRK)
+for page in ("vprk-gauss", "vprk-lobatto-ab", "vprk-lobatto-ba", "vprk-radau", "firk", "srk")
+    render_page("weave/massless-charged-particle-singular-$(page).jmd",
+        "build/massless-charged-particle-singular", MasslessChargedParticleSingularSRK)
+end

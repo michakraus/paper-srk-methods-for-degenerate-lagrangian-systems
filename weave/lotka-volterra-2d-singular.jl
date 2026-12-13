@@ -1,36 +1,7 @@
-
-using Weave
-
-Weave.set_chunk_defaults!(:echo => false, :results => "raw")
-
+include("../docs/render_page.jl")
 include("../src/lotka-volterra-2d-singular.jl")
 
-weave("weave/lotka-volterra-2d-singular-vprk-gauss.jmd",
-    out_path = "build/lotka-volterra-2d-singular",
-    doctype = "github",
-    mod = LotkaVolterra2dSingularSRK)
-
-weave("weave/lotka-volterra-2d-singular-vprk-lobatto-ab.jmd",
-    out_path = "build/lotka-volterra-2d-singular",
-    doctype = "github",
-    mod = LotkaVolterra2dSingularSRK)
-
-weave("weave/lotka-volterra-2d-singular-vprk-lobatto-ba.jmd",
-    out_path = "build/lotka-volterra-2d-singular",
-    doctype = "github",
-    mod = LotkaVolterra2dSingularSRK)
-
-weave("weave/lotka-volterra-2d-singular-vprk-radau.jmd",
-    out_path = "build/lotka-volterra-2d-singular",
-    doctype = "github",
-    mod = LotkaVolterra2dSingularSRK)
-
-weave("weave/lotka-volterra-2d-singular-firk.jmd",
-    out_path = "build/lotka-volterra-2d-singular",
-    doctype = "github",
-    mod = LotkaVolterra2dSingularSRK)
-
-weave("weave/lotka-volterra-2d-singular-srk.jmd",
-    out_path = "build/lotka-volterra-2d-singular",
-    doctype = "github",
-    mod = LotkaVolterra2dSingularSRK)
+for page in ("vprk-gauss", "vprk-lobatto-ab", "vprk-lobatto-ba", "vprk-radau", "firk", "srk")
+    render_page("weave/lotka-volterra-2d-singular-$(page).jmd",
+        "build/lotka-volterra-2d-singular", LotkaVolterra2dSingularSRK)
+end

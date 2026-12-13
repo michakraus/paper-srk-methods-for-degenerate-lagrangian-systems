@@ -1,0 +1,21 @@
+# Fixture problem with Fixture Methods
+
+```julia
+fixture_run(1)
+```
+
+## Poincaré Invariants
+
+Relative error of the first and the second Poincaré invariant,
+
+```math
+I_{1} = \oint_{\gamma} \vartheta_{i} (q) \, dq^{i}
+\qquad \text{and} \qquad
+I_{2} = \int_{S} \omega_{ij} (q) \, dq^{i} \wedge dq^{j} ,
+```
+
+over a loop and a surface — the problem's own `f_loop` and `f_surface`.
+
+```julia
+fixture_run(2)
+```

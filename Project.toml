@@ -13,7 +13,6 @@ Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
 Markdown = "d6f4376e-aef5-505a-96c1-9c027394607a"
 PoincareInvariants = "26663084-47d3-540f-bd97-40ca743aafa4"
 SimpleSolvers = "36b790f5-6434-4fbe-b711-1f64a1e2f6a2"
-Weave = "44d3d7a6-8a23-5bf8-98c5-b353f8df5ec9"
 
 [compat]
 CairoMakie = "0.15"
@@ -32,5 +31,4 @@ Logging = "1"
 Markdown = "1"
 PoincareInvariants = "0.5.1"
 SimpleSolvers = "0.14.1"
-Weave = "0.10.11"
 julia = "1.12"
