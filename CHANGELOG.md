@@ -105,9 +105,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `docs/weave.jl` keeps its command line, and the six drivers in `weave/` keep their output
   directories `build/<problem>/`. The pages are unchanged: each equals Weave's page up to
   trailing spaces and runs of blank lines. Weave's features that no page uses — chunk options,
-  inline code, a chunk's displayed value — are refused with an `ArgumentError` that names the
-  page and the line, and an exception in a chunk now fails the page instead of being written
-  into it.
+  inline code, a chunk's displayed value, a chunk opened by `~~~julia`, `~~~{julia}` or
+  ```` ```{julia} ````, an inline code line that starts with `! `, and a YAML header on the first
+  line — are refused with an `ArgumentError` that names the page and the line, and an exception
+  in a chunk now fails the page instead of being written into it. The test of `render_page`
+  compares its fixture with Weave's output on Julia 1.13; on another Julia it also drops each
+  line that holds only `\`, the form in which Julia 1.15's Markdown prints a hard line break.
 - The `[compat]` bounds are GeometricIntegrators `"0.20"`, GeometricIntegratorsBase `"0.7.2"`,
   GeometricProblems `"0.10.4"`, PoincareInvariants `"0.5.1"` and SimpleSolvers `"0.14.1"`. The
   floors of PoincareInvariants and SimpleSolvers are the releases that take GeometricBase 0.15,

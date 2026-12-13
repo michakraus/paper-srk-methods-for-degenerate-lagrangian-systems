@@ -8,7 +8,9 @@
 # chunk is replaced by what its code writes to standard output, so the pages print their results
 # as Markdown. Chunk options, inline code `j … and `julia …, and a chunk whose value is not
 # `nothing`, which would have to be displayed, are refused with an `ArgumentError` that names the
-# page and the line: no page uses them.
+# page and the line: no page uses them. So are a chunk opened by ~~~julia, ~~~{julia} or
+# ```{julia}, an inline code line that starts with `!` and white space, and a YAML header, a first
+# line equal to `---`.
 #
 
 """
@@ -25,8 +27,10 @@ it land beside the page; the caller's working directory is restored afterwards, 
 exception.
 
 Raises an `ArgumentError` that names the page and the line for a chunk header with options, for
-inline code outside a chunk, for a chunk that is not closed at the end of the file, and for a chunk
-whose value is not `nothing`.
+inline code outside a chunk, for a chunk that is not closed at the end of the file, for a chunk
+whose value is not `nothing`, for a chunk opened by ```` ~~~julia ````, ```` ~~~{julia} ```` or
+```` ```{julia} ````, for a line that starts with `!` and white space, and for a YAML header, a
+first line equal to `---`.
 """
 function render_page(source::AbstractString, out_dir::AbstractString, mod::Module)
     segments = page_segments(source)
@@ -70,6 +74,13 @@ function page_segments(source::AbstractString)
         else
             occursin(r"`(j|julia)\s", line) && throw(ArgumentError(
                 "$(source):$(i): inline code, which the page driver does not evaluate"))
+            startswith(line, r"~~~\{?julia|```\{julia") && throw(ArgumentError(
+                "$(source):$(i): a chunk fence other than ```julia, which the page driver does not read"))
+            startswith(lines[i], r"!\s") && throw(ArgumentError(
+                "$(source):$(i): an inline code line `! …`, which the page driver does not evaluate"))
+            i == 1 && rstrip(line) == "---" &&
+                throw(ArgumentError(
+                    "$(source):$(i): a YAML header, which the page driver does not read"))
             print(text, lines[i])
             i += 1
         end
