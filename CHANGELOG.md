@@ -62,7 +62,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     IIIA-IIIB(2) has errors of 1.0e2 and 7.1e3 at h = 2.5 and 1.25 on the Cartesian problem.
 
 - `test/quality/aqua.jl` runs the Aqua checks. The stale-dependency check is `@test_broken`,
-  issue #1: Documenter and Weave are in `[deps]`, and nothing under `src/` loads them.
+  issue #1: Documenter is in `[deps]`, and nothing under `src/` loads it.
 - `[compat]` entries `Logging = "1"` and `Markdown = "1"`, which Aqua's compat check requires.
 - Dependabot opens the `[compat]` bumps, weekly, for the root `Project.toml` only, and ignores the
   standard libraries. The bounds in `test/Project.toml` are not bumped.
@@ -132,9 +132,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Aqua's default of 30 s on 1.11.9. On 1.12.7 that wait finishes in under a second, and `tmax`
   bounds nothing else: the load phase itself is unbounded, so the default suffices on every
   supported Julia. Nothing else in the code or the tests changes.
-- The Weave floor rises to `"0.10.11"`: up to 0.10.10 it caps Highlights at 0.4, and so
-  DocStringExtensions at 0.8, while GeometricProblems 0.9.1 needs DocStringExtensions 0.9 through
-  EulerLagrange 0.5.2 and Symbolics 7. Compat-only; no behaviour changes.
 - The test dependencies are in `test/Project.toml`, not in `[extras]` and `[targets]` of
   `Project.toml`. GeometricIntegrators and GeometricProblems, which are dependencies of the root,
   have no `[compat]` entry in `test/Project.toml`, so the root's bounds apply.
