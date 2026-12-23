@@ -135,7 +135,7 @@ function integrate_partial(iode, method; options...)
     run = GIB.init(iode, method; f_abstol = 1E-14, f_reltol = 1E-14, on_failure = :warn,
         options...)
     sol = run.solution
-    nt = GIB.ntime(sol)
+    nt = ntime(sol)
 
     err = try
         GIB.solve!(run)

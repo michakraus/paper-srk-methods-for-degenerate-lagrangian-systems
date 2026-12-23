@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `test/quality/explicit_imports.jl` runs ExplicitImports checks in the `core` group via
+  `test_explicit_imports`, with `ExplicitImports` in `test/Project.toml` (`[compat]` `"1.15"`).
+  `integrate_partial` in `src/common.jl` calls `ntime(sol)` directly instead of `GIB.ntime(sol)`.
 - **Two guiding-centre problems in 4d: `GuidingCenter4dSRK` and `GuidingCenter4dBoozerSRK`.** They
   run the six method pages of the other problems on `GeometricProblems.GuidingCenter4d`, an
   axisymmetric tokamak field in Cartesian coordinates q = (x₁, x₂, x₃, u), and on
