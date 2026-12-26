@@ -79,6 +79,7 @@ end
     @test err == ReturnCode.Unstable
     @test last_good == 0
     @test sol.stats.naccept == 0
+    @test all(n -> isequal(sol.q[n], sol.q[0]) && isequal(sol.p[n], sol.p[0]), 1:5)
 end
 
 @testset "An exception out of a step is caught" begin

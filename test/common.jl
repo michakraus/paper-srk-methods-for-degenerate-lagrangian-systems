@@ -16,8 +16,8 @@ const problems = (
 # survived rather than propagated. The physics is asserted upstream, in the GeometricProblems test
 # suite, where the invariant error is checked to converge at the order of the method.
 #
-# `NSURFACE` is 45 = 9·10/2, the next Padua number below the production 231; the Chebyshev plan
-# rounds any other count up to one anyway.
+# `NSURFACE_TEST` is 45 = 9·10/2, a small Padua number well below the production 351; the
+# Chebyshev plan rounds any other count up to one anyway.
 const NLOOP_TEST = 16
 const NSURFACE_TEST = 45
 const NT_TEST = 3

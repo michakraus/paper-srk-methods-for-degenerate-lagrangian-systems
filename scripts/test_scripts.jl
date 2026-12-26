@@ -15,7 +15,7 @@ MasslessChargedParticleSingularSRK.run_list(
     :TableauVPRK, tableaus_vprk_glrk())
 
 # The `run_poincare` wrappers, with the sample counts turned right down: the default 200 loop and
-# 231 surface points are a few hundred trajectories per method, which is a weave build, not a
+# 351 surface points are a few hundred trajectories per method, which is a weave build, not a
 # script run.
 LotkaVolterra2dSingularSRK.run_poincare(
     GeometricProblems.LotkaVolterra2dSingular.iodeproblem(),
