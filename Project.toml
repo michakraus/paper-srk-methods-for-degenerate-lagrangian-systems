@@ -28,7 +28,7 @@ GeometricIntegratorsBase = "0.8"
 # GeometricProblems 0.10.4 is the first release with `GuidingCenter4d` and `GuidingCenter4dBoozer`.
 GeometricProblems = "0.10.4"
 # GeometricSolutions owns `ReturnCode`; 0.7.4 is the floor of GeometricIntegratorsBase 0.8.
-GeometricSolutions = "0.7.4"
+GeometricSolutions = "0.7.4, 0.8"
 Logging = "1"
 Markdown = "1"
 PoincareInvariants = "0.5.3"
